@@ -27,6 +27,14 @@
 
 ---
 
+### Task 0: Studio workflow (GitHub)
+Remote: `https://github.com/cemcandan01/retroTheftAuto.git` (already pushed, `main`).
+**Files:** Create `.github/workflows/ci.yml`, `.github/pull_request_template.md`.
+- [ ] **Step 1:** CI on push/PR: job `tools` runs `pip install -r tools/requirements.txt && pytest tests/tools -q`; job `godot` (added once Godot project exists) runs GUT headless via `chickensoft-games/setup-godot` with version `4.5.1`. Jobs skip when their folders are absent.
+- [ ] **Step 2:** Branch protection on `main`: require PR + passing CI (`gh api` PUT `repos/cemcandan01/retroTheftAuto/branches/main/protection`). If the free plan rejects it on the repo's visibility, report to user.
+- [ ] **Step 3:** One GitHub issue per task in both plans, labeled `pipeline` / `vertical-slice`; milestone `Vertical Slice`.
+- [ ] **Step 4: Verify:** a test PR shows the CI check running green.
+
 ### Task 1: System tools
 **Files:** Create `.gitattributes`, `.gitignore`, `tools/requirements.txt` (`pillow`, `numpy`, `pytest`).
 - [ ] **Step 1:** `winget install GodotEngine.GodotEngine`, `winget install GitHub.GitLFS`, Python if `python --version` < 3.12 (`winget install Python.Python.3.12`).
