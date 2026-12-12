@@ -13,6 +13,8 @@ const SCARE_RADIUS := 120.0
 const SKID_LATERAL := 60.0
 const MAX_SKID_LINES := 40
 const EXIT_OFFSET := 22.0
+const EXIT_CLEARANCE := 6.0  # radius that must be free where the driver steps out
+const RAM_TRANSFER := 0.6  # share of into-speed passed to a car we hit
 
 var model := CarModel.new()
 var driver: Node = null
@@ -21,10 +23,15 @@ var ai_throttle: float = 0.0
 var ai_steer: float = 0.0
 var ai_handbrake: bool = false
 
+var _exit_probe := CircleShape2D.new()  # a person's footprint, a bit larger than the player's
 var _skid: Line2D = null
 var _skid_lines: Array[Line2D] = []
 
 @onready var _shape: CollisionShape2D = $Shape
+
+
+func _init() -> void:
+	_exit_probe.radius = EXIT_CLEARANCE
 
 
 func half_length() -> float:
@@ -46,19 +53,21 @@ func enter(p: Node) -> void:
 	entered.emit(p)
 
 
-## Frees the driver seat and returns a clear spot beside the car (left, right, then back).
+## Frees the driver seat and returns a spot beside the car (left, right, then back) where a
+## person fits. Returns Vector2.INF and keeps the driver if the car is boxed in.
 func exit() -> Vector2:
-	driver = null
 	var fwd := Vector2.from_angle(rotation)
 	var side := fwd.orthogonal()
 	var space := get_world_2d().direct_space_state
+	var q := PhysicsShapeQueryParameters2D.new()
+	q.shape = _exit_probe
+	q.exclude = [get_rid()]
 	for offset in [-side * EXIT_OFFSET, side * EXIT_OFFSET, -fwd * (half_length() + 10.0)]:
-		var q := PhysicsPointQueryParameters2D.new()
-		q.position = global_position + offset
-		q.exclude = [get_rid()]
-		if space.intersect_point(q, 1).is_empty():
-			return q.position
-	return global_position - side * EXIT_OFFSET
+		q.transform = Transform2D(0.0, global_position + offset)
+		if space.intersect_shape(q, 1).is_empty():
+			driver = null
+			return q.transform.origin
+	return Vector2.INF
 
 
 func _physics_process(delta: float) -> void:
@@ -85,6 +94,8 @@ func _physics_process(delta: float) -> void:
 			velocity = before * PED_DRAG
 			continue
 		if into > 0.0:
+			if hit is Car:
+				(hit as Car).velocity -= n * into * RAM_TRANSFER
 			var along := before + n * into
 			velocity = along * WALL_FRICTION + n * into * BOUNCE
 			impact.emit(into)
@@ -114,6 +125,8 @@ func _update_skids(handbrake: bool) -> void:
 
 func _eject_npc(npc: Node) -> void:
 	var spot := exit()
+	if spot == Vector2.INF:
+		spot = global_position
 	if npc.has_method("ejected_at"):
 		npc.call("ejected_at", spot)
 	elif npc.get_parent() == self:

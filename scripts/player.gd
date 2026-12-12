@@ -44,7 +44,10 @@ func _try_enter_car() -> void:
 
 
 func _leave_car() -> void:
-	global_position = car.exit()
+	var spot := car.exit()
+	if spot == Vector2.INF:
+		return  # boxed in; stay put
+	global_position = spot
 	car = null
 	visible = true
 	$Shape.set_deferred(&"disabled", false)
