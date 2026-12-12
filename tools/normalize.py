@@ -90,7 +90,11 @@ def main(argv=None):
 
     palette = load_palette(args.palette)
     darkest = min(palette, key=lambda c: 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2])
-    sprite = add_outline(normalize(Image.open(args.src), SIZES[args.kind], palette), darkest)
+    src = Image.open(args.src).convert("RGBA")
+    sprite = normalize(src, SIZES[args.kind], palette)
+    # Already-normalized input carries its outline; outlining again would add a ring per run.
+    if not np.array_equal(np.asarray(sprite), np.asarray(src)):
+        sprite = add_outline(sprite, darkest)
     args.out.mkdir(parents=True, exist_ok=True)
     name = args.src.stem
     sprite.save(args.out / f"{name}.png")

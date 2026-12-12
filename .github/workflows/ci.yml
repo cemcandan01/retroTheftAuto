@@ -35,6 +35,8 @@ jobs:
           version: 4.8.0
           use-dotnet: false
       - if: steps.check.outputs.present == 'true'
+        run: godot --headless --import --path .
+      - if: steps.check.outputs.present == 'true'
         run: godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
       - if: steps.check.outputs.present != 'true'
         run: echo "project.godot absent, skipping"

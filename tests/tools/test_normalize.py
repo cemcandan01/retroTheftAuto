@@ -86,3 +86,18 @@ def test_normal_map_flat_is_up():
 def test_character_kind_is_32_square():
     from normalize import SIZES
     assert SIZES["character"] == (32, 32)
+
+
+def test_cli_idempotent(tmp_path):
+    from normalize import main
+    pal = tmp_path / "p.hex"
+    pal.write_text("000000\nff0000\n00ff00\n0000ff\n")
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    img.paste((255, 0, 0, 255), (20, 20, 44, 44))
+    src = tmp_path / "s.png"
+    img.save(src)
+    main([str(src), "--kind", "car", "--out", str(tmp_path / "a"), "--palette", str(pal)])
+    main([str(tmp_path / "a" / "s.png"), "--kind", "car", "--out", str(tmp_path / "b"), "--palette", str(pal)])
+    first = np.asarray(Image.open(tmp_path / "a" / "s.png"))
+    second = np.asarray(Image.open(tmp_path / "b" / "s.png"))
+    assert np.array_equal(first, second)
