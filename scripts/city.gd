@@ -6,8 +6,8 @@ const CarScene := preload("res://scenes/car.tscn")
 const PlayerScene := preload("res://scenes/player.tscn")
 const PedScene := preload("res://scenes/pedestrian.tscn")
 const GLOW := preload("res://art/lights/glow.png")
-const SHOP_TEXTURES: Array[Texture2D] = [preload("res://art/style/building_mart.png"), preload("res://art/style/building_stop.png")]
-const SHOP_NORMALS: Array[Texture2D] = [preload("res://art/style/building_mart_n.png"), preload("res://art/style/building_stop_n.png")]
+const ShopScene := preload("res://scenes/shop.tscn")
+const HudScene := preload("res://scenes/hud.tscn")
 
 const SHOP_BLOCKS: Array[Vector2i] = [Vector2i(1, 1), Vector2i(2, 3)]
 const TRAFFIC_BLOCKS: Array[Vector2i] = [Vector2i(1, 2), Vector2i(1, 1), Vector2i(2, 2), Vector2i(3, 3), Vector2i(0, 2), Vector2i(2, 0)]
@@ -38,6 +38,7 @@ func _ready() -> void:
 	_spawn_pedestrians()
 	_spawn_player()
 	add_child(DayNight.new())
+	add_child(HudScene.instantiate())
 
 
 func _build_ground() -> void:
@@ -105,33 +106,12 @@ func _split(r: Rect2, vertical: bool) -> Array[Rect2]:
 	return [Rect2(r.position, Vector2(r.size.x, h)), Rect2(r.position + Vector2(0, h + ALLEY), Vector2(r.size.x, r.size.y - h - ALLEY))]
 
 
-## Parking lot with a shop at the back and a parked car out front.
+## Parking lot with a robbable shop at the back and a parked car out front.
 func _build_shop_lot(b: Vector2i) -> void:
 	var lot := CityLayout.lot_rect(b)
-	var i := SHOP_BLOCKS.find(b)
-	var shop := StaticBody2D.new()
-	shop.add_to_group(&"shops")
+	var shop: Shop = ShopScene.instantiate()
+	shop.variant = SHOP_BLOCKS.find(b)
 	shop.position = Vector2(lot.get_center().x, lot.position.y + 56)
-	var tex := CanvasTexture.new()
-	tex.diffuse_texture = SHOP_TEXTURES[i]
-	tex.normal_texture = SHOP_NORMALS[i]
-	var spr := Sprite2D.new()
-	spr.texture = tex
-	spr.scale = Vector2(2, 2)
-	shop.add_child(spr)
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(80, 72)
-	shape.shape = rect
-	shop.add_child(shape)
-	var neon := PointLight2D.new()
-	neon.texture = GLOW
-	neon.color = Color("e63e6d") if i == 0 else Color("39c5ff")
-	neon.energy = 1.6
-	neon.texture_scale = 2.0
-	neon.position = Vector2(0, 50)
-	neon.add_to_group(&"night_lights")
-	shop.add_child(neon)
 	_world.add_child(shop)
 	var car: Car = CarScene.instantiate()
 	car.position = lot.get_center() + Vector2(-60, 60)

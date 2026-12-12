@@ -44,7 +44,16 @@ func scare(from: Vector2) -> void:
 
 
 func hit_by_car(car: Car, impact_speed: float) -> void:
-	if _down or impact_speed < MIN_HIT_SPEED:
+	if impact_speed >= MIN_HIT_SPEED:
+		_knock_down(car.global_position)
+
+
+func shot(from: Vector2) -> void:
+	_knock_down(from)
+
+
+func _knock_down(from: Vector2) -> void:
+	if _down:
 		return
 	_down = true
 	velocity = Vector2.ZERO
@@ -56,7 +65,7 @@ func hit_by_car(car: Car, impact_speed: float) -> void:
 	knocked_down.emit()
 	for p in get_tree().get_nodes_in_group(&"pedestrians"):
 		if p != self and (p as Node2D).global_position.distance_to(global_position) < 120.0:
-			p.scare(car.global_position)
+			p.scare(from)
 	get_tree().create_timer(BODY_LINGER).timeout.connect(queue_free)
 
 

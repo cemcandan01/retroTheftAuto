@@ -52,3 +52,11 @@ func test_game_autoload_cash() -> void:
 	assert_eq(Game.cash, before + 50)
 	assert_signal_emitted(Game, "cash_changed")
 	Game.cash = before
+
+
+func test_game_ticks_wanted_decay() -> void:
+	Game.wanted = WantedSystem.new()
+	Game.police_sees_player = false
+	Game.wanted.add_heat(1)
+	await wait_seconds(WantedSystem.DECAY_DELAY + 2.5)
+	assert_eq(Game.wanted.stars, 0, "Game decays heat while unseen")
