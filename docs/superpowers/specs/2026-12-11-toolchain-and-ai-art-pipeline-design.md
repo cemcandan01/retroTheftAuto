@@ -9,7 +9,7 @@ User has no drawing skills and found code-generated art unsatisfying in past gam
 - C) Code-generated art — rejected by user (past games didn't reach the look). Used **only for throwaway placeholders**, never for shipped art.
 
 ## What gets installed
-- Godot 4.5.x (winget), GUT (per project, Task 1), Git LFS (`*.png *.aseprite *.wav *.ogg`).
+- Godot 4.8 (winget), GUT (per project, Task 1), Git LFS (`*.png *.aseprite *.wav *.ogg`).
 - Godot MCP server for Claude (third-party; Claude reads its code before installing).
 - PixelLab account + API key (user creates account; key stored in env var `PIXELLAB_API_KEY`, never committed) and its MCP server for Claude, if available; otherwise Python API client.
 - Laigter (normal maps).

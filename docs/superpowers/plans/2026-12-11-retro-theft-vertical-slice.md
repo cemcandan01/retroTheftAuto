@@ -4,14 +4,14 @@
 
 **Goal:** A playable one-neighborhood top-down crime sandbox with great-feeling driving, police chases, and dynamic pixel-art lighting.
 
-**Architecture:** Godot 4.5 project. Gameplay rules live in small pure `RefCounted` scripts (`CarModel`, `WantedSystem`, `Robbery`) unit-tested with GUT; scene scripts (`Car`, `Player`, `Police`) are thin and call them. An autoload `Game` holds cash and the wanted system.
+**Architecture:** Godot 4.8 project. Gameplay rules live in small pure `RefCounted` scripts (`CarModel`, `WantedSystem`, `Robbery`) unit-tested with GUT; scene scripts (`Car`, `Player`, `Police`) are thin and call them. An autoload `Game` holds cash and the wanted system.
 
-**Tech Stack:** Godot 4.5.x stable, GDScript, GUT 9.x, Git.
+**Tech Stack:** Godot 4.8 stable, GDScript, GUT 9.x, Git.
 
 **Spec:** `docs/superpowers/specs/2026-12-11-retro-theft-vertical-slice-design.md`
 
 ## Global Constraints
-- Godot 4.5.x, GDScript only, typed GDScript (`var x: float`).
+- Godot 4.8, GDScript only, typed GDScript (`var x: float`).
 - Base resolution 640×360, `stretch/mode = viewport`, nearest filtering (pixel-perfect).
 - Folders: `scripts/core/` (pure logic), `scenes/`, `art/`, `tests/`.
 - Input actions: `move_up/down/left/right`, `accelerate`, `brake`, `steer_left`, `steer_right`, `handbrake` (Space), `interact` (E), `shoot` (LMB), `toggle_daynight` (N).
@@ -30,7 +30,7 @@
 
 **Files:** Create `project.godot`, `addons/gut/` (from GUT release), `tests/test_smoke.gd`, `.gitignore` (`.godot/`, `export/`).
 
-- [ ] **Step 1:** Install Godot: `winget install GodotEngine.GodotEngine` (verify `godot --version` prints `4.5.`).
+- [ ] **Step 1:** Install Godot: `winget install GodotEngine.GodotEngine` (verify `godot --version` prints `4.8.`).
 - [ ] **Step 2:** Create project per Global Constraints (resolution, stretch, nearest filter, input map). Add GUT to `addons/gut` and enable plugin.
 - [ ] **Step 3:** `tests/test_smoke.gd`: `func test_truth(): assert_true(true)`.
 - [ ] **Step 4:** Run the test command. Expected: `1 passed`.
