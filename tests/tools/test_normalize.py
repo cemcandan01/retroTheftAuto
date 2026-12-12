@@ -81,3 +81,8 @@ def test_normal_map_flat_is_up():
     assert (np.abs(n[..., 1] - 128) <= 1).all()
     assert (n[..., 2] >= 254).all()
     assert (n[..., 3] == 255).all()
+
+
+def test_character_kind_is_32_square():
+    from normalize import SIZES
+    assert SIZES["character"] == (32, 32)

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-SIZES = {"tile": (16, 16), "car": (32, 32), "character": (16, 24)}
+SIZES = {"tile": (16, 16), "car": (32, 32), "character": (32, 32)}
 ALPHA_THRESHOLD = 128
 DEFAULT_PALETTE = Path(__file__).resolve().parents[1] / "art" / "palette.hex"
 

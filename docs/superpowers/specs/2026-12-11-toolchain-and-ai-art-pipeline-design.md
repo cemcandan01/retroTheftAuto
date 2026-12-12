@@ -18,9 +18,10 @@ User has no drawing skills and found code-generated art unsatisfying in past gam
 ## Pipeline
 `art/source/` (raw AI output, git-LFS) → `tools/normalize.py` → `art/` (game-ready):
 1. Quantize to the fixed game palette `art/palette.hex` (single source of truth, ~32 colors, neon/Vice-City night).
-2. Enforce size grid (16px tiles; cars 32×32 per direction; characters 16×24) with nearest-neighbor only.
+2. Enforce size grid (16px tiles; cars 32×32 per direction; characters 32×32 (changed from 16×24 on 2026-12-12: AI sprites lost detail when squashed)) with nearest-neighbor only.
 3. Add 1px dark outline where missing.
 4. Generate normal map (Laigter CLI if headless works, else a Sobel-based fallback in the script) → `<name>_n.png`.
+   - Decision (2026-12-12): Laigter 1.14.0 headless (`laigter.exe --no-gui -d <png> -n`) chosen; the Sobel script map is high-frequency noise under light. Script map stays only as fallback.
 5. Godot imports with filter off; a `CanvasTexture` pairs diffuse + normal.
 
 Style consistency: first approved "style anchor" images (one car, one character, one building) are kept in `art/style/` and passed as style reference to every later PixelLab request.
