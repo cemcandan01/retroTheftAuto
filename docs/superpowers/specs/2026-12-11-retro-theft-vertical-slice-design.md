@@ -16,7 +16,7 @@ Story/missions, multiple districts, save system, multiplayer, audio polish, fina
 - Scope creep before the core loop is fun.
 
 ## Decisions (Claude's calls, user may override)
-- **Engine: Godot 4.5 (GDScript).** Free, native 2D lights + normal-mapped sprites for the lighting look, fast iteration, Windows export. Unity is heavier for 2D; a web framework (Phaser) lacks good 2D lighting.
+- **Engine: Godot 4.8 (GDScript).** Free, native 2D lights + normal-mapped sprites for the lighting look, fast iteration, Windows export. Unity is heavier for 2D; a web framework (Phaser) lacks good 2D lighting.
 - Tests: GUT addon for pure logic (car model, wanted system, robbery).
 - Car physics: custom model on `CharacterBody2D` (velocity split into forward/lateral, lateral grip reduced on handbrake) — easier to tune than RigidBody2D.
 - Map: one ~4×4 block neighborhood built with TileMapLayer, Vice-City-like palette, night by default.

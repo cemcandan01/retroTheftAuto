@@ -6,7 +6,7 @@
 
 **Architecture:** System tools via winget/pip. Claude gets Godot and PixelLab access through MCP servers. A single Python script `tools/normalize.py` turns raw AI images into game-ready, palette-locked sprites plus normal maps.
 
-**Tech Stack:** Godot 4.5.x, Git LFS, Python 3.12+, Pillow, pytest, PixelLab (API/MCP), Laigter.
+**Tech Stack:** Godot 4.8, Git LFS, Python 3.12+, Pillow, pytest, PixelLab (API/MCP), Laigter.
 
 **Spec:** `docs/superpowers/specs/2026-12-11-toolchain-and-ai-art-pipeline-design.md`
 
@@ -30,7 +30,7 @@
 ### Task 0: Studio workflow (GitHub)
 Remote: `https://github.com/cemcandan01/retroTheftAuto.git` (already pushed, `main`).
 **Files:** Create `.github/workflows/ci.yml`, `.github/pull_request_template.md`.
-- [ ] **Step 1:** CI on push/PR: job `tools` runs `pip install -r tools/requirements.txt && pytest tests/tools -q`; job `godot` (added once Godot project exists) runs GUT headless via `chickensoft-games/setup-godot` with version `4.5.1`. Jobs skip when their folders are absent.
+- [ ] **Step 1:** CI on push/PR: job `tools` runs `pip install -r tools/requirements.txt && pytest tests/tools -q`; job `godot` (added once Godot project exists) runs GUT headless via `chickensoft-games/setup-godot` with version `4.8.0`. Jobs skip when their folders are absent.
 - [ ] **Step 2:** Branch protection on `main`: require PR + passing CI (`gh api` PUT `repos/cemcandan01/retroTheftAuto/branches/main/protection`). If the free plan rejects it on the repo's visibility, report to user.
 - [ ] **Step 3:** One GitHub issue per task in both plans, labeled `pipeline` / `vertical-slice`; milestone `Vertical Slice`.
 - [ ] **Step 4: Verify:** a test PR shows the CI check running green.
@@ -39,14 +39,14 @@ Remote: `https://github.com/cemcandan01/retroTheftAuto.git` (already pushed, `ma
 **Files:** Create `.gitattributes`, `.gitignore`, `tools/requirements.txt` (`pillow`, `numpy`, `pytest`).
 - [ ] **Step 1:** `winget install GodotEngine.GodotEngine`, `winget install GitHub.GitLFS`, Python if `python --version` < 3.12 (`winget install Python.Python.3.12`).
 - [ ] **Step 2:** `git lfs install`; write LFS patterns to `.gitattributes`; `.gitignore`: `.godot/ export/ .env __pycache__/`.
-- [ ] **Step 3:** `pip install -r tools/requirements.txt`.
-- [ ] **Step 4: Verify:** `godot --version` → `4.5.`; `git lfs version` OK; `python -c "import PIL, numpy"` exits 0.
+- [ ] **Step 3:** `python -m venv .venv` then `.venv/Scripts/python -m pip install -r tools/requirements.txt` (system Python needs admin).
+- [ ] **Step 4: Verify:** `godot --version` → `4.8.`; `git lfs version` OK; `python -c "import PIL, numpy"` exits 0.
 - [ ] **Step 5:** Commit `chore: toolchain`.
 
 ### Task 2: Godot MCP for Claude
 - [ ] **Step 1:** Pick the most-used Godot MCP server (e.g. Coding-Solo/godot-mcp); clone to `C:\Users\cemor\tools\godot-mcp`, read its source (network calls, file writes, shell exec scope). Report findings to user.
 - [ ] **Step 2:** Build per its README; register: `claude mcp add godot -- node <path>/build/index.js` with `GODOT_PATH` set to the winget godot exe.
-- [ ] **Step 3: Verify:** after Claude Code restart, the godot tools list and `get_godot_version` returns `4.5.x`.
+- [ ] **Step 3: Verify:** after Claude Code restart, the godot tools list and `get_godot_version` returns `4.8.x`.
 
 ### Task 3: PixelLab access
 - [ ] **Step 1:** Check pixellab.ai current pricing/API/MCP docs; show user; user picks plan, creates account, sets `PIXELLAB_API_KEY` with `setx` themselves.

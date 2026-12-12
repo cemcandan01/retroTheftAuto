@@ -1,0 +1,6 @@
+.godot/
+export/
+.env
+__pycache__/
+.venv/
+.superpowers/
