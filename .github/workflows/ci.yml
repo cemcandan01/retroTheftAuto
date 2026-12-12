@@ -37,6 +37,6 @@ jobs:
       - if: steps.check.outputs.present == 'true'
         run: godot --headless --import --path .
       - if: steps.check.outputs.present == 'true'
-        run: godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+        run: godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit
       - if: steps.check.outputs.present != 'true'
         run: echo "project.godot absent, skipping"
