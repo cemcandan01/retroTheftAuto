@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: check
+        run: echo "present=$([ -d tests/tools ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.present == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.check.outputs.present == 'true'
+        run: pip install -r tools/requirements.txt && pytest tests/tools -q
+      - if: steps.check.outputs.present != 'true'
+        run: echo "tests/tools absent, skipping"
+
+  godot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - id: check
+        run: echo "present=$([ -f project.godot ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.present == 'true'
+        uses: chickensoft-games/setup-godot@v2
+        with:
+          version: 4.8.0
+          use-dotnet: false
+      - if: steps.check.outputs.present == 'true'
+        run: godot --headless --path . -s addons/gut/gut_cmdln.gd -gexit
+      - if: steps.check.outputs.present != 'true'
+        run: echo "project.godot absent, skipping"
