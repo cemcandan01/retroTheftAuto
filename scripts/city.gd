@@ -179,3 +179,10 @@ func _spawn_player() -> void:
 	cam.limit_bottom = int(m.end.y)
 	add_child(cam)
 	cam.make_current()
+	var police := PoliceSpawner.new()
+	police.name = "Police"
+	police.player = p
+	police.world = _world
+	police.spawn_points = CityLayout.all_intersections()
+	police.respawn_point = p.position
+	add_child(police)

@@ -70,3 +70,30 @@ static func sidewalk_ring(block: Vector2i) -> Array[Vector2]:
 	var top := float(block.y * PERIOD + ROAD) * TILE + half
 	var bottom := float((block.y + 1) * PERIOD - 1) * TILE + half
 	return [Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom)]
+
+
+## Centre of the road crossing at grid node n (0..BLOCKS on each axis).
+static func intersection(n: Vector2i) -> Vector2:
+	return (Vector2(n * PERIOD) + Vector2.ONE * ROAD / 2.0) * TILE
+
+
+static func nearest_intersection(p: Vector2) -> Vector2i:
+	var g := (p / TILE - Vector2.ONE * ROAD / 2.0) / PERIOD
+	return Vector2i(g.round()).clamp(Vector2i.ZERO, Vector2i.ONE * BLOCKS)
+
+
+## Next grid node from `from` toward `to`, moving along x first. Every grid edge is a road.
+static func step_toward(from: Vector2i, to: Vector2i) -> Vector2i:
+	if from.x != to.x:
+		return from + Vector2i(signi(to.x - from.x), 0)
+	if from.y != to.y:
+		return from + Vector2i(0, signi(to.y - from.y))
+	return from
+
+
+static func all_intersections() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for y in BLOCKS + 1:
+		for x in BLOCKS + 1:
+			out.append(intersection(Vector2i(x, y)))
+	return out
