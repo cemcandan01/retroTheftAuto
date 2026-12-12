@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="Texture2D" path="res://art/style/character.png" id="2"]
 [ext_resource type="Texture2D" path="res://art/style/character_n.png" id="3"]
+[ext_resource type="Script" path="res://scripts/pistol.gd" id="4"]
+[ext_resource type="Texture2D" path="res://art/lights/glow.png" id="5"]
 
 [sub_resource type="CanvasTexture" id="CanvasTexture_player"]
 diffuse_texture = ExtResource("2")
@@ -21,3 +23,17 @@ texture = SubResource("CanvasTexture_player")
 
 [node name="Shape" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_player")
+
+[node name="Pistol" type="Node2D" parent="."]
+position = Vector2(0, -6)
+script = ExtResource("4")
+
+[node name="Flash" type="PointLight2D" parent="Pistol"]
+color = Color(1, 0.85, 0.5, 1)
+energy = 2.0
+texture = ExtResource("5")
+texture_scale = 0.8
+
+[node name="Tracer" type="Line2D" parent="Pistol"]
+width = 1.0
+default_color = Color(1, 0.95, 0.6, 0.9)
