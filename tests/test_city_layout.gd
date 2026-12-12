@@ -42,3 +42,23 @@ func test_traffic_loop_clockwise() -> void:
 func test_sidewalk_ring_on_sidewalk() -> void:
 	for p in L.sidewalk_ring(Vector2i(3, 1)):
 		assert_eq(L.tile_at(Vector2i(p / L.TILE)), L.TILE_SIDEWALK)
+
+
+func test_intersection_centre_is_road() -> void:
+	var p := L.intersection(Vector2i(2, 3))
+	assert_eq(L.tile_at(Vector2i(p / L.TILE)), L.TILE_ROAD)
+
+
+func test_nearest_intersection_round_trips() -> void:
+	var n := Vector2i(1, 3)
+	assert_eq(L.nearest_intersection(L.intersection(n) + Vector2(30, -20)), n)
+
+
+func test_nearest_intersection_clamped_to_grid() -> void:
+	assert_eq(L.nearest_intersection(Vector2(-500, 99999)), Vector2i(0, L.BLOCKS))
+
+
+func test_step_toward_moves_one_node() -> void:
+	assert_eq(L.step_toward(Vector2i(0, 0), Vector2i(3, 2)), Vector2i(1, 0), "x first")
+	assert_eq(L.step_toward(Vector2i(3, 0), Vector2i(3, 2)), Vector2i(3, 1))
+	assert_eq(L.step_toward(Vector2i(3, 2), Vector2i(3, 2)), Vector2i(3, 2))
