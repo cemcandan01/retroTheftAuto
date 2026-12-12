@@ -1,0 +1,109 @@
+class_name Car
+extends CharacterBody2D
+## Drivable car. Rules live in CarModel; this node feeds it input and resolves collisions.
+
+signal entered(by: Node)
+signal impact(strength: float)
+
+const BOUNCE := 0.4  # share of into-wall speed kept, reflected
+const WALL_FRICTION := 0.8  # share of along-wall speed kept on a hit
+const SKID_LATERAL := 60.0
+const MAX_SKID_LINES := 40
+const EXIT_OFFSET := 22.0
+
+var model := CarModel.new()
+var driver: Node = null
+# Non-player control (traffic, police, tests).
+var ai_throttle: float = 0.0
+var ai_steer: float = 0.0
+var ai_handbrake: bool = false
+
+var _skid: Line2D = null
+var _skid_lines: Array[Line2D] = []
+
+@onready var _shape: CollisionShape2D = $Shape
+
+
+func half_length() -> float:
+	return (_shape.shape as RectangleShape2D).size.x / 2.0
+
+
+func is_player_driven() -> bool:
+	return driver is Player
+
+
+func enter(p: Node) -> void:
+	if driver != null and driver != p:
+		_eject_npc(driver)
+		Game.wanted.add_heat(1)
+	driver = p
+	ai_throttle = 0.0
+	ai_steer = 0.0
+	ai_handbrake = false
+	entered.emit(p)
+
+
+## Frees the driver seat and returns a clear spot beside the car (left, right, then back).
+func exit() -> Vector2:
+	driver = null
+	var fwd := Vector2.from_angle(rotation)
+	var side := fwd.orthogonal()
+	var space := get_world_2d().direct_space_state
+	for offset in [-side * EXIT_OFFSET, side * EXIT_OFFSET, -fwd * (half_length() + 10.0)]:
+		var q := PhysicsPointQueryParameters2D.new()
+		q.position = global_position + offset
+		q.exclude = [get_rid()]
+		if space.intersect_point(q, 1).is_empty():
+			return q.position
+	return global_position - side * EXIT_OFFSET
+
+
+func _physics_process(delta: float) -> void:
+	var throttle := ai_throttle
+	var steer := ai_steer
+	var handbrake := ai_handbrake
+	if is_player_driven():
+		throttle = Input.get_axis(&"brake", &"accelerate")
+		steer = Input.get_axis(&"steer_left", &"steer_right")
+		handbrake = Input.is_action_pressed(&"handbrake")
+
+	var r := model.step(velocity, rotation, throttle, steer, handbrake, delta)
+	velocity = r.velocity
+	rotation = r.heading
+	var before := velocity
+	move_and_slide()
+	for i in get_slide_collision_count():
+		var n := get_slide_collision(i).get_normal()
+		var into := -before.dot(n)
+		if into > 0.0:
+			var along := before + n * into
+			velocity = along * WALL_FRICTION + n * into * BOUNCE
+			impact.emit(into)
+			break
+	_update_skids(handbrake)
+
+
+func _update_skids(handbrake: bool) -> void:
+	var lateral := absf(velocity.dot(Vector2.from_angle(rotation).orthogonal()))
+	if lateral > SKID_LATERAL or handbrake and velocity.length() > SKID_LATERAL:
+		if _skid == null:
+			_skid = Line2D.new()
+			_skid.top_level = true
+			_skid.width = 3.0
+			_skid.default_color = Color(0.04, 0.04, 0.08, 0.55)
+			_skid.z_index = -1
+			add_child(_skid)
+			_skid_lines.append(_skid)
+			if _skid_lines.size() > MAX_SKID_LINES:
+				_skid_lines.pop_front().queue_free()
+		_skid.add_point(global_position - Vector2.from_angle(rotation) * half_length() * 0.6)
+	else:
+		_skid = null
+
+
+func _eject_npc(npc: Node) -> void:
+	var spot := exit()
+	if npc.has_method("ejected_at"):
+		npc.call("ejected_at", spot)
+	elif npc.get_parent() == self:
+		npc.queue_free()
