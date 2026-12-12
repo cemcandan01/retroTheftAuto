@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Retro Theft"
-run/main_scene="res://scenes/test_track.tscn"
+run/main_scene="res://scenes/city.tscn"
 config/features=PackedStringArray("4.8")
 
 [autoload]

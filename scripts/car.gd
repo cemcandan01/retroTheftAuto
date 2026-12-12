@@ -7,6 +7,9 @@ signal impact(strength: float)
 
 const BOUNCE := 0.4  # share of into-wall speed kept, reflected
 const WALL_FRICTION := 0.8  # share of along-wall speed kept on a hit
+const PED_DRAG := 0.85  # speed kept when running someone over
+const CRASH_SCARE_SPEED := 80.0
+const SCARE_RADIUS := 120.0
 const SKID_LATERAL := 60.0
 const MAX_SKID_LINES := 40
 const EXIT_OFFSET := 22.0
@@ -73,12 +76,20 @@ func _physics_process(delta: float) -> void:
 	var before := velocity
 	move_and_slide()
 	for i in get_slide_collision_count():
-		var n := get_slide_collision(i).get_normal()
+		var col := get_slide_collision(i)
+		var n := col.get_normal()
 		var into := -before.dot(n)
+		var hit := col.get_collider()
+		if hit is Pedestrian:
+			(hit as Pedestrian).hit_by_car(self, before.length())
+			velocity = before * PED_DRAG
+			continue
 		if into > 0.0:
 			var along := before + n * into
 			velocity = along * WALL_FRICTION + n * into * BOUNCE
 			impact.emit(into)
+			if into > CRASH_SCARE_SPEED:
+				_scare_pedestrians()
 			break
 	_update_skids(handbrake)
 
@@ -107,3 +118,9 @@ func _eject_npc(npc: Node) -> void:
 		npc.call("ejected_at", spot)
 	elif npc.get_parent() == self:
 		npc.queue_free()
+
+
+func _scare_pedestrians() -> void:
+	for p in get_tree().get_nodes_in_group(&"pedestrians"):
+		if (p as Node2D).global_position.distance_to(global_position) < SCARE_RADIUS:
+			p.scare(global_position)
