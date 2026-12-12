@@ -14,7 +14,7 @@
 - Secrets: `PIXELLAB_API_KEY` user env var only; never written to any repo file. `.gitignore` includes `.env`.
 - Third-party MCP servers: read source before install; report anything suspicious to user and stop.
 - LFS patterns: `*.png *.aseprite *.wav *.ogg`.
-- Sizes: tiles 16×16, cars 32×32 per direction, characters 16×24. Nearest-neighbor only.
+- Sizes: tiles 16×16, cars 32×32 per direction, characters 32×32 (changed from 16×24 on 2026-12-12: AI sprites lost detail when squashed). Nearest-neighbor only.
 - Palette file `art/palette.hex`: one `RRGGBB` per line, ~32 colors, approved by user.
 - Paid steps (PixelLab plan) need explicit user confirmation after Claude shows current pricing.
 
@@ -57,7 +57,7 @@ Remote: `https://github.com/cemcandan01/retroTheftAuto.git` (already pushed, `ma
 **Files:** Create `tools/normalize.py`, `tests/tools/test_normalize.py`, `tests/tools/fixtures/` (small generated images inside tests).
 
 **Interfaces:**
-- Produces: `load_palette(path: Path) -> list[tuple[int,int,int]]`; `normalize(img: Image.Image, size: tuple[int,int], palette: list) -> Image.Image` (RGBA); `add_outline(img: Image.Image, color: tuple[int,int,int]) -> Image.Image` (darkest palette color); `normal_map(img: Image.Image) -> Image.Image` (Sobel on luminance, alpha copied); CLI `python tools/normalize.py <src> --kind {tile,car,character} [--out art/]` writes `<name>.png` and `<name>_n.png`. Kind→size: tile 16×16, car 32×32, character 16×24.
+- Produces: `load_palette(path: Path) -> list[tuple[int,int,int]]`; `normalize(img: Image.Image, size: tuple[int,int], palette: list) -> Image.Image` (RGBA); `add_outline(img: Image.Image, color: tuple[int,int,int]) -> Image.Image` (darkest palette color); `normal_map(img: Image.Image) -> Image.Image` (Sobel on luminance, alpha copied); CLI `python tools/normalize.py <src> --kind {tile,car,character} [--out art/]` writes `<name>.png` and `<name>_n.png`. Kind→size: tile 16×16, car 32×32, character 32×32.
 - [ ] **Step 1: Failing tests:** `test_output_colors_subset_of_palette` (random-noise 1024² → 32² all opaque colors ∈ palette), `test_output_size`, `test_alpha_binarized`, `test_outline_only_on_transparent_neighbors` (a 3×3 opaque block centered in 7×7 → outline pixels exactly the 16 ring cells, interior unchanged), `test_empty_image`, `test_idempotent`, `test_normal_map_flat_is_up` (uniform image → normal pixels ≈ (128,128,255)).
 - [ ] **Step 2:** `pytest tests/tools -q` → FAIL (import error).
 - [ ] **Step 3:** Implement. Downscale: box-filter then nearest-color mapping in RGB (numpy argmin over palette); alpha threshold 128.
